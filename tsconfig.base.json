@@ -1,0 +1,19 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "allowSyntheticDefaultImports": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "strict": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "baseUrl": ".",
+    "paths": {
+      "@roundtable/shared": ["packages/shared/src/index.ts"],
+      "@roundtable/core": ["packages/core/src/index.ts"],
+      "@roundtable/db": ["packages/db/src/index.ts"]
+    }
+  }
+}

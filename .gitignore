@@ -1,0 +1,10 @@
+# agent
+.agents
+.claude
+skills-lock.json
+node_modules
+dist
+out
+release
+.turbo
+*.db

@@ -1,0 +1,339 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.app{display:flex;flex-direction:column;height:100vh;min-height:600px;background:var(--color-background-tertiary)}
+.top-bar{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary)}
+.top-bar .title{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.top-bar .meta{font-size:12px;color:var(--color-text-secondary)}
+.main{display:flex;flex:1;overflow:hidden}
+.sidebar{width:220px;background:var(--color-background-primary);border-right:0.5px solid var(--color-border-tertiary);display:flex;flex-direction:column;padding:12px}
+.sidebar-section{margin-bottom:16px}
+.sidebar-label{font-size:11px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px}
+.resource-item{font-size:12px;color:var(--color-text-secondary);padding:4px 8px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary);margin-bottom:4px;background:var(--color-background-secondary)}
+.round-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:3px 8px;border-radius:20px}
+.badge-speak{background:#E1F5EE;color:#0F6E56}
+.badge-review{background:#EEEDFE;color:#3C3489}
+.badge-done{background:#EAF3DE;color:#3B6D11}
+.consensus-item{font-size:11px;color:var(--color-text-secondary);padding:4px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.canvas{flex:1;display:flex;flex-direction:column;align-items:center;padding:16px 16px 0;overflow:hidden}
+.round-info{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:12px;color:var(--color-text-secondary)}
+.table-area{position:relative;width:340px;height:340px;flex-shrink:0}
+.table-circle{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:140px;height:140px;border-radius:50%;background:var(--color-background-primary);border:1.5px solid var(--color-border-secondary);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:1}
+.table-label{font-size:11px;color:var(--color-text-tertiary)}
+.table-round{font-size:20px;font-weight:500;color:var(--color-text-primary)}
+.table-phase{font-size:11px;padding:2px 8px;border-radius:20px;margin-top:4px}
+.seat{position:absolute;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;transition:transform 0.15s}
+.seat:hover{transform:scale(1.05)}
+.avatar{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;border:2px solid transparent;position:relative}
+.avatar.speaking{border-color:#1D9E75;box-shadow:0 0 0 3px #9FE1CB44}
+.avatar.reviewing{border-color:#7F77DD;box-shadow:0 0 0 3px #CECBF644}
+.avatar.done{border-color:#639922;box-shadow:0 0 0 3px #C0DD9744}
+.avatar.me{border-color:#378ADD;box-shadow:0 0 0 3px #B5D4F444}
+.avatar.empty{border:1.5px dashed var(--color-border-secondary);background:var(--color-background-secondary)}
+.seat-name{font-size:11px;color:var(--color-text-secondary);white-space:nowrap}
+.vote-badge{position:absolute;bottom:-4px;right:-4px;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;border:1.5px solid var(--color-background-primary)}
+.vote-agree{background:#639922;color:#fff}
+.vote-dissent{background:#E24B4A;color:#fff}
+.vote-abstain{background:#888780;color:#fff}
+.feed{flex:1;width:100%;max-width:560px;overflow-y:auto;padding:12px 0 16px}
+.msg{display:flex;gap:8px;margin-bottom:8px;align-items:flex-start}
+.msg-avatar{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;flex-shrink:0}
+.msg-body{flex:1}
+.msg-name{font-size:11px;color:var(--color-text-tertiary);margin-bottom:2px}
+.msg-text{font-size:13px;color:var(--color-text-primary);line-height:1.5;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:8px 10px}
+.msg-annotation{font-size:12px;color:#185FA5;background:#E6F1FB;border:0.5px solid #B5D4F4;border-radius:var(--border-radius-md);padding:6px 10px;margin-top:4px}
+.msg-system{font-size:11px;color:var(--color-text-tertiary);text-align:center;padding:6px 0;font-style:italic}
+.bottom-bar{padding:10px 16px;background:var(--color-background-primary);border-top:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;gap:8px}
+.phase-btn{font-size:12px;padding:6px 14px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary);cursor:pointer}
+.phase-btn:hover{background:var(--color-background-secondary)}
+.phase-btn.primary{background:var(--color-text-primary);color:var(--color-background-primary);border-color:var(--color-text-primary)}
+.phase-btn.primary:hover{opacity:0.85}
+.progress-dots{display:flex;gap:4px;align-items:center}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--color-border-secondary)}
+.dot.active{background:var(--color-text-primary)}
+.dot.done{background:#639922}
+</style>
+
+<div class="app">
+  <div class="top-bar">
+    <div class="title">圆桌会议 · Vibe Coding 架构方向讨论</div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <span class="meta">第 2 轮 / 共 5 轮</span>
+      <span class="round-badge badge-speak" id="phase-badge">发言轮</span>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-label">参与者</div>
+        <div id="agent-list"></div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">资源</div>
+        <div class="resource-item">📁 AgentIsland 代码库</div>
+        <div class="resource-item">🔗 ACP 协议文档</div>
+        <div class="resource-item" style="text-decoration:line-through;opacity:0.5">📄 旧架构草稿（已废弃）</div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">已达成共识</div>
+        <div id="consensus-list">
+          <div class="consensus-item">Web 客户端优先，非命令行</div>
+          <div class="consensus-item">依序发言 + 隔离输出</div>
+        </div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">进度</div>
+        <div class="progress-dots" id="progress-dots"></div>
+      </div>
+    </div>
+
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;overflow:hidden">
+      <div class="canvas">
+        <div class="round-info">
+          <span id="round-desc">第 2 轮 · 发言轮 — 各 agent 独立输出，互相隔离</span>
+        </div>
+        <div class="table-area" id="table-area">
+          <div class="table-circle">
+            <div class="table-label">议题</div>
+            <div class="table-round" id="table-round">R2</div>
+            <div class="table-phase badge-speak round-badge" id="table-phase" style="margin-top:4px">发言</div>
+          </div>
+        </div>
+      </div>
+      <div class="feed" id="feed"></div>
+    </div>
+  </div>
+
+  <div class="bottom-bar">
+    <button class="phase-btn" id="btn-annotate" onclick="doAnnotate()">+ 批注</button>
+    <button class="phase-btn" id="btn-skip" onclick="doSkip()">跳过我的发言</button>
+    <div style="flex:1"></div>
+    <button class="phase-btn primary" id="btn-next" onclick="advance()">下一步 →</button>
+  </div>
+</div>
+
+<script>
+const AGENTS = [
+  {id:'me',name:'凯哥',role:'主持人',color:'#378ADD',bg:'#E6F1FB',abbr:'凯'},
+  {id:'a1',name:'Claude Opus',role:'架构师',color:'#7F77DD',bg:'#EEEDFE',abbr:'Op'},
+  {id:'a2',name:'GPT-5',role:'产品顾问',color:'#1D9E75',bg:'#E1F5EE',abbr:'G5'},
+  {id:'a3',name:'Kimi',role:'工程实现',color:'#D85A30',bg:'#FAECE7',abbr:'Ki'},
+  {id:'a4',name:'智谱 GLM',role:'批评者',color:'#BA7517',bg:'#FAEEDA',abbr:'Gl'},
+];
+
+const STEPS = [
+  {phase:'speak',round:1,desc:'第 1 轮 · 发言轮 — 各 agent 独立输出，互相隔离'},
+  {phase:'review',round:1,desc:'第 1 轮 · 评审轮 — 共享发言，开始投票'},
+  {phase:'speak',round:2,desc:'第 2 轮 · 发言轮 — 各 agent 独立输出，互相隔离'},
+  {phase:'review',round:2,desc:'第 2 轮 · 评审轮 — 共享发言，开始投票'},
+  {phase:'speak',round:3,desc:'第 3 轮 · 发言轮 — 各 agent 独立输出，互相隔离'},
+  {phase:'done',round:3,desc:'讨论结束 — 共识汇总'},
+];
+
+const MSGS = {
+  s1:[
+    {id:'a1',text:'建议采用事件驱动架构，调度层作为消息总线，每个 agent 订阅议题上下文，独立推理后发布观点。这样便于横向扩展，后续接入新模型只需实现适配器接口。'},
+    {id:'a2',text:'产品核心价值在于「主持人控制感」，界面设计应优先让凯哥能一眼看到所有 agent 状态，而不是聚焦在发言内容细节。建议主视图是圆桌鸟瞰，发言内容折叠到侧栏。'},
+    {id:'a3',text:'工程上优先考虑 ACP 协议兼容性，目前各家实现不统一，建议先封装一个抽象层，底层支持 REST/WebSocket 两种接入方式，上层统一接口。'},
+    {id:'a4',text:'质疑：多模型并发调用成本很高，用户真的愿意为一次讨论支付 5-10 美元吗？需要先做成本模型，否则产品定价无从下手。'},
+    {annotation:true,text:'智谱提的成本问题很重要，下一轮需要各方给出具体估算。ACP 抽象层方案采纳。',from:'凯哥'},
+  ],
+  r1:[
+    {id:'a1',vote:'agree',text:'同意 GPT-5 关于主持人控制感的判断，架构应服务于这个 UX 目标。'},
+    {id:'a2',vote:'agree',text:'同意事件驱动方向，但需要明确消息格式规范。'},
+    {id:'a3',vote:'abstain',text:'成本问题暂时存疑，取决于调用频率和缓存策略。'},
+    {id:'a4',vote:'dissent',text:'ACP 现在还不成熟，过早依赖协议风险高，建议先直连 API。'},
+    {system:true,text:'共识达成：主持人控制感为 UX 核心 · 事件驱动架构方向'},
+  ],
+  s2:[
+    {id:'a1',text:'基于上轮共识，具体提案：调度层维护一个「议事上下文对象」，包含当前共识列表、分歧点、资源引用、轮次信息。每次发言前注入给 agent，发言后更新状态。'},
+    {id:'a2',text:'成本优化方向：发言轮用较小模型（Sonnet/4o-mini），评审轮用旗舰模型。议题复杂度低时可自动降级。预估单次圆桌会议成本可控制在 1-2 美元。'},
+    {id:'a3',text:'直连 API 方案实现了一个草稿，单 agent 适配器约 200 行代码，支持流式输出。ACP 适配器可以作为可选插件后续再加。'},
+    {id:'a4',text:'补充成本分析：5 个 agent × 5 轮 × 平均 500 tokens = 12500 tokens，按 Opus 价格约 1.8 美元，可接受。收回之前的质疑。'},
+  ],
+};
+
+let step = 2;
+let speakIdx = 0;
+let msgs = [];
+
+function getSeats(){
+  const n = AGENTS.length;
+  const r = 145;
+  const cx = 170, cy = 170;
+  return AGENTS.map((a,i)=>{
+    const angle = (i/n)*2*Math.PI - Math.PI/2;
+    return {
+      ...a,
+      x: cx + r*Math.cos(angle),
+      y: cy + r*Math.sin(angle),
+    };
+  });
+}
+
+function render(){
+  const s = STEPS[step];
+  document.getElementById('phase-badge').textContent = s.phase==='speak'?'发言轮':s.phase==='review'?'评审轮':'结束';
+  document.getElementById('phase-badge').className = 'round-badge ' + (s.phase==='speak'?'badge-speak':s.phase==='review'?'badge-review':'badge-done');
+  document.getElementById('round-desc').textContent = s.desc;
+  document.getElementById('table-round').textContent = s.phase==='done'?'✓':('R'+s.round);
+  const tp = document.getElementById('table-phase');
+  tp.textContent = s.phase==='speak'?'发言':s.phase==='review'?'评审':'完成';
+  tp.className = 'round-badge ' + (s.phase==='speak'?'badge-speak':s.phase==='review'?'badge-review':'badge-done');
+
+  const dots = document.getElementById('progress-dots');
+  dots.innerHTML = STEPS.map((ss,i)=>`<div class="dot ${i<step?'done':i===step?'active':''}"></div>`).join('');
+
+  renderSeats(s);
+  renderFeed(s);
+  renderAgentList(s);
+
+  document.getElementById('btn-next').textContent = s.phase==='done'?'查看总结':'下一步 →';
+  document.getElementById('btn-annotate').style.display = s.phase==='speak'?'block':'none';
+  document.getElementById('btn-skip').style.display = (s.phase==='speak'&&speakIdx>=AGENTS.length-1)?'block':'none';
+}
+
+function renderSeats(s){
+  const area = document.getElementById('table-area');
+  const seats = getSeats();
+  const existing = area.querySelectorAll('.seat');
+  existing.forEach(e=>e.remove());
+
+  seats.forEach((seat,i)=>{
+    const div = document.createElement('div');
+    div.className = 'seat';
+    div.style.left = (seat.x-36)+'px';
+    div.style.top = (seat.y-36)+'px';
+    div.style.position = 'absolute';
+
+    let statusClass = '';
+    let voteBadge = '';
+    if(s.phase==='speak'){
+      if(seat.id==='me') statusClass='me';
+      else if(i>0 && i<=speakIdx) statusClass='done';
+      else if(i>0 && i===speakIdx+1) statusClass='speaking';
+    } else if(s.phase==='review'){
+      const msgList = MSGS['r'+s.round]||[];
+      const myMsg = msgList.find(m=>m.id===seat.id);
+      if(myMsg && myMsg.vote){
+        statusClass='done';
+        const vc = myMsg.vote==='agree'?'vote-agree':myMsg.vote==='dissent'?'vote-dissent':'vote-abstain';
+        const vt = myMsg.vote==='agree'?'✓':myMsg.vote==='dissent'?'✗':'?';
+        voteBadge = `<div class="vote-badge ${vc}">${vt}</div>`;
+      } else if(seat.id==='me'){statusClass='me';}
+      else{statusClass='reviewing';}
+    } else {
+      statusClass = seat.id==='me'?'me':'done';
+    }
+
+    div.innerHTML = `
+      <div class="avatar ${statusClass}" style="background:${seat.bg};color:${seat.color}">
+        ${seat.abbr}${voteBadge}
+      </div>
+      <div class="seat-name">${seat.name}</div>
+    `;
+    area.appendChild(div);
+  });
+}
+
+function renderAgentList(s){
+  const list = document.getElementById('agent-list');
+  list.innerHTML = AGENTS.map(a=>`
+    <div style="display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:0.5px solid var(--color-border-tertiary)">
+      <div style="width:22px;height:22px;border-radius:50%;background:${a.bg};color:${a.color};display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500">${a.abbr}</div>
+      <div>
+        <div style="font-size:12px;color:var(--color-text-primary)">${a.name}</div>
+        <div style="font-size:10px;color:var(--color-text-tertiary)">${a.role}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderFeed(s){
+  const feed = document.getElementById('feed');
+  let msgKey = '';
+  if(s.phase==='speak') msgKey='s'+s.round;
+  else if(s.phase==='review') msgKey='r'+s.round;
+
+  const msgList = (MSGS[msgKey]||[]).slice(0, s.phase==='speak'?speakIdx+1:99);
+
+  let html = '';
+  if(s.phase==='speak' && speakIdx===0 && s.round===2){
+    html += `<div class="msg-system">— 第 2 轮发言轮开始，基于上轮共识继续讨论 —</div>`;
+  }
+
+  msgList.forEach(m=>{
+    if(m.system){
+      html += `<div class="msg-system">— ${m.text} —</div>`;
+      return;
+    }
+    if(m.annotation){
+      html += `<div class="msg" style="justify-content:center">
+        <div style="max-width:440px;width:100%">
+          <div class="msg-annotation">📌 凯哥批注：${m.text}</div>
+        </div>
+      </div>`;
+      return;
+    }
+    const agent = AGENTS.find(a=>a.id===m.id)||{name:'?',bg:'#eee',color:'#666',abbr:'?'};
+    let voteTag = '';
+    if(m.vote){
+      const vt = m.vote==='agree'?'同意':m.vote==='dissent'?'异议':'存疑';
+      const vc = m.vote==='agree'?'badge-done':m.vote==='dissent'?'':'';
+      voteTag = `<span style="font-size:10px;padding:1px 6px;border-radius:10px;margin-left:4px;background:${m.vote==='agree'?'#EAF3DE':m.vote==='dissent'?'#FCEBEB':'#F1EFE8'};color:${m.vote==='agree'?'#3B6D11':m.vote==='dissent'?'#A32D2D':'#5F5E5A'}">${vt}</span>`;
+    }
+    html += `<div class="msg">
+      <div class="msg-avatar" style="background:${agent.bg};color:${agent.color}">${agent.abbr}</div>
+      <div class="msg-body">
+        <div class="msg-name">${agent.name}${voteTag}</div>
+        <div class="msg-text">${m.text}</div>
+      </div>
+    </div>`;
+  });
+
+  if(!html) html = `<div class="msg-system">等待 agent 发言...</div>`;
+  feed.innerHTML = html;
+  feed.scrollTop = feed.scrollHeight;
+}
+
+function advance(){
+  const s = STEPS[step];
+  if(s.phase==='speak'){
+    const msgList = MSGS['s'+s.round]||[];
+    const nonAnnotation = msgList.filter(m=>!m.annotation);
+    if(speakIdx < nonAnnotation.length-1){
+      speakIdx++;
+      render();
+      return;
+    }
+  }
+  if(s.phase==='done'){
+    sendPrompt('生成这次圆桌讨论的最终共识总结和分歧点列表');
+    return;
+  }
+  step = Math.min(step+1, STEPS.length-1);
+  speakIdx = 0;
+  render();
+}
+
+function doAnnotate(){
+  const feed = document.getElementById('feed');
+  feed.innerHTML += `<div class="msg" style="justify-content:center">
+    <div style="max-width:440px;width:100%">
+      <div class="msg-annotation">📌 凯哥批注：智谱提的成本问题很重要，下一轮需要各方给出具体估算。ACP 抽象层方案采纳。</div>
+    </div>
+  </div>`;
+  feed.scrollTop = feed.scrollHeight;
+}
+
+function doSkip(){
+  const s = STEPS[step];
+  step = Math.min(step+1, STEPS.length-1);
+  speakIdx = 0;
+  render();
+}
+
+render();
+</script>

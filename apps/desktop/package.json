@@ -1,0 +1,112 @@
+{
+  "name": "@roundtable/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Roundtable multi-agent desktop client",
+  "author": "Codex",
+  "main": "../../dist/desktop/app/main/index.js",
+  "scripts": {
+    "build": "node ../../scripts/prepare-desktop-runtime.mjs && electron-vite build",
+    "dev": "node ../../scripts/prepare-desktop-runtime.mjs && pnpm --dir ../.. native:electron && electron-vite dev",
+    "lint": "tsc --noEmit",
+    "package": "node ../../scripts/prepare-desktop-runtime.mjs && electron-builder",
+    "test": "vitest run --passWithNoTests",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@agentclientprotocol/sdk": "^0.18.2",
+    "@hookform/resolvers": "^5.2.1",
+    "@radix-ui/react-dialog": "^1.1.15",
+    "@radix-ui/react-label": "^2.1.7",
+    "@radix-ui/react-scroll-area": "^1.2.10",
+    "@radix-ui/react-select": "^2.2.6",
+    "@radix-ui/react-separator": "^1.1.7",
+    "@radix-ui/react-slot": "^1.2.3",
+    "@radix-ui/react-tabs": "^1.1.13",
+    "@roundtable/core": "workspace:*",
+    "@roundtable/db": "workspace:*",
+    "@roundtable/shared": "workspace:*",
+    "acp-extension-claude": "^0.25.0",
+    "acp-extension-codex": "^0.11.1",
+    "better-sqlite3": "^12.4.1",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "electron-log": "^5.4.3",
+    "lucide-react": "^0.544.0",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1",
+    "react-hook-form": "^7.62.0",
+    "react-router-dom": "^7.9.1",
+    "tailwind-merge": "^3.3.1",
+    "zod": "^4.1.8"
+  },
+  "devDependencies": {
+    "@electron-toolkit/preload": "^3.0.2",
+    "@electron-toolkit/utils": "^4.0.0",
+    "@tailwindcss/forms": "^0.5.10",
+    "@types/node": "^24.5.2",
+    "@types/react": "^19.1.13",
+    "@types/react-dom": "^19.1.9",
+    "@vitejs/plugin-react": "^5.0.2",
+    "autoprefixer": "^10.4.21",
+    "electron": "^37.4.0",
+    "electron-builder": "^26.0.12",
+    "electron-rebuild": "^3.2.9",
+    "electron-vite": "^4.0.0",
+    "postcss": "^8.5.6",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.9.3",
+    "vite": "^7.1.7"
+  },
+  "build": {
+    "appId": "com.roundtable.desktop",
+    "productName": "Roundtable",
+    "directories": {
+      "output": "../../dist/desktop/release"
+    },
+    "files": [
+      "../../dist/desktop/app/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../../logo.svg",
+        "to": "assets/logo.svg"
+      },
+      {
+        "from": "../../dist/desktop/assets/logo-dock.png",
+        "to": "assets/logo-dock.png"
+      }
+    ],
+    "asar": true,
+    "asarUnpack": [
+      "**/node_modules/acp-extension-claude/**",
+      "**/node_modules/acp-extension-codex-*/**"
+    ],
+    "mac": {
+      "target": ["dmg"],
+      "artifactName": "Roundtable-${version}-mac-arm64.${ext}",
+      "category": "public.app-category.productivity"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ],
+      "artifactName": "Roundtable-${version}-win-x64.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  },
+  "optionalDependencies": {
+    "acp-extension-codex-darwin-arm64": "^0.11.1",
+    "acp-extension-codex-linux-x64": "^0.11.1",
+    "acp-extension-codex-win32-x64": "^0.11.1"
+  }
+}

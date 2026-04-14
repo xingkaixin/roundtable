@@ -1,0 +1,43 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 42 44% 97%;
+  --foreground: 194 39% 16%;
+  --card: 0 0% 100%;
+  --card-foreground: 194 39% 16%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 194 39% 16%;
+  --primary: 192 51% 19%;
+  --primary-foreground: 35 44% 95%;
+  --secondary: 147 24% 92%;
+  --secondary-foreground: 192 51% 19%;
+  --muted: 40 25% 92%;
+  --muted-foreground: 193 18% 40%;
+  --accent: 33 39% 89%;
+  --accent-foreground: 192 51% 19%;
+  --destructive: 355 72% 54%;
+  --destructive-foreground: 0 0% 98%;
+  --border: 34 23% 82%;
+  --input: 34 23% 82%;
+  --ring: 192 51% 19%;
+  --radius: 1rem;
+}
+
+* {
+  @apply border-border;
+}
+
+body {
+  @apply min-h-screen bg-background text-foreground antialiased;
+  font-family: "IBM Plex Sans", ui-sans-serif, system-ui;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+.font-serif {
+  font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, serif;
+}

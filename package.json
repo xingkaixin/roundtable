@@ -1,0 +1,31 @@
+{
+  "name": "roundtable",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@10.33.0",
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "pnpm --filter @roundtable/desktop dev",
+    "lint": "turbo run lint",
+    "native:electron": "pnpm --filter @roundtable/desktop exec electron-rebuild -f -w better-sqlite3",
+    "native:node": "node scripts/rebuild-better-sqlite3-node.mjs",
+    "native:setup": "node scripts/setup-native-deps.mjs",
+    "package": "turbo run package",
+    "postinstall": "pnpm native:setup",
+    "test": "pnpm native:node && turbo run test",
+    "typecheck": "turbo run typecheck"
+  },
+  "devDependencies": {
+    "turbo": "^2.5.6",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "acp-extension-codex-darwin-arm64",
+      "acp-extension-codex-linux-x64",
+      "acp-extension-codex-win32-x64",
+      "lzma-native"
+    ]
+  }
+}
